@@ -1,0 +1,52 @@
+[
+  {
+    "patient_id": "P0003",
+    "title": "New Appointment Scheduled",
+    "message": "Your appointment with Dr. John Smith in Internal Medicine on 2026-01-07 at 17:45 has been scheduled.",
+    "type": "appointment_reminder",
+    "priority": "normal",
+    "is_read": false,
+    "created_at": "2025-12-19T14:45:46.263358",
+    "id": "N0001"
+  },
+  {
+    "doctor_id": "D0001",
+    "title": "New Appointment",
+    "message": "You have a new appointment with patient anhtu2 on 2026-01-07 at 17:45.",
+    "type": "appointment_new",
+    "priority": "normal",
+    "is_read": false,
+    "created_at": "2025-12-19T14:45:48.228717",
+    "id": "N0002"
+  },
+  {
+    "patient_id": "P0003",
+    "title": "Appointment Cancelled",
+    "message": "Your appointment on 2026-01-07 at 17:45 has been cancelled.",
+    "type": "appointment_update",
+    "priority": "normal",
+    "is_read": true,
+    "created_at": "2025-12-19T14:46:01.124446",
+    "id": "N0003"
+  },
+  {
+    "patient_id": "P0003",
+    "title": "New Appointment Scheduled",
+    "message": "Your appointment with Anh Tú in Cardiology on 2025-12-27 at 07:57 has been scheduled.",
+    "type": "appointment_reminder",
+    "priority": "normal",
+    "is_read": false,
+    "created_at": "2025-12-20T15:55:03.115358",
+    "id": "N0004"
+  },
+  {
+    "doctor_id": "D0003",
+    "title": "New Appointment",
+    "message": "You have a new appointment with patient anhtu2 on 2025-12-27 at 07:57.",
+    "type": "appointment_new",
+    "priority": "normal",
+    "is_read": false,
+    "created_at": "2025-12-20T15:55:05.082508",
+    "id": "N0005"
+  }
+]

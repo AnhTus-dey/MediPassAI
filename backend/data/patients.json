@@ -1,0 +1,82 @@
+[
+  {
+    "full_name": "Anh Tú",
+    "email": "nat722003@gmail.com",
+    "phone_number": "0369402309",
+    "date_of_birth": "2003-02-07",
+    "gender": "male",
+    "address": "",
+    "status": "active",
+    "id": "P0001",
+    "created_at": "2025-12-17T23:07:38.426495"
+  },
+  {
+    "email": "Anh Tu Nguyen@example.com",
+    "username": "Anh Tu Nguyen",
+    "full_name": "Demo User",
+    "role": "patient",
+    "status": "active",
+    "phone_number": "+84901234567",
+    "date_of_birth": "1990-01-01",
+    "gender": "male",
+    "address": "123 Demo Street, HCMC",
+    "id": "P0002",
+    "created_at": "2025-12-18T00:48:06.208934"
+  },
+  {
+    "username": "anhtu2",
+    "email": "tunace172085@gmail.com",
+    "password": "ANHtu.123",
+    "full_name": "anhtu2",
+    "role": "patient",
+    "status": "active",
+    "phone_number": "",
+    "date_of_birth": "",
+    "gender": "male",
+    "address": "",
+    "is_verified": false,
+    "id": "P0003",
+    "created_at": "2025-12-18T01:28:18.555936"
+  },
+  {
+    "full_name": "Anh Tú",
+    "email": "tunace172085@gmail.com",
+    "phone_number": "0369402309",
+    "date_of_birth": "2003-02-07",
+    "gender": "male",
+    "address": "",
+    "status": "active",
+    "id": "P0004",
+    "created_at": "2025-12-18T01:28:18.575194"
+  },
+  {
+    "username": "admin1",
+    "email": "tu2@gmail.com",
+    "password": "ANHtu.123",
+    "full_name": "admin1",
+    "role": "admin",
+    "status": "active",
+    "phone_number": "",
+    "date_of_birth": "",
+    "gender": "male",
+    "address": "",
+    "is_verified": false,
+    "id": "P0005",
+    "created_at": "2025-12-18T02:29:36.573448"
+  },
+  {
+    "username": "doctor1",
+    "email": "doctor1@gmail.com",
+    "password": "123",
+    "full_name": "doctor1",
+    "role": "doctor",
+    "status": "active",
+    "phone_number": "",
+    "date_of_birth": "",
+    "gender": "male",
+    "address": "",
+    "is_verified": false,
+    "id": "P0006",
+    "created_at": "2025-12-20T05:12:55.015864"
+  }
+]

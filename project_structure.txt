@@ -1,0 +1,86 @@
+medipass-ai-mvp/
+├── backend/                    # FastAPI Backend
+│   ├── app/
+│   │   ├── __init__.py
+│   │   ├── main.py            # FastAPI app entry
+│   │   ├── config.py          # Configuration
+│   │   ├── database.py        # Database connection
+│   │   ├── models/            # SQLAlchemy models
+│   │   │   ├── __init__.py
+│   │   │   ├── patient.py     # Patient EMR model
+│   │   │   ├── appointment.py # Appointment model
+│   │   │   └── diagnosis.py   # Pre-diagnosis model
+│   │   ├── schemas/           # Pydantic schemas
+│   │   │   ├── __init__.py
+│   │   │   ├── patient.py
+│   │   │   ├── appointment.py
+│   │   │   └── diagnosis.py
+│   │   ├── api/               # API routes
+│   │   │   ├── __init__.py
+│   │   │   ├── auth.py        # Authentication
+│   │   │   ├── ekyc.py        # eKYC + OCR endpoints
+│   │   │   ├── emr.py         # EMR management
+│   │   │   ├── diagnosis.py   # AI Pre-diagnosis
+│   │   │   └── dashboard.py   # Admin dashboard
+│   │   ├── services/          # Business logic
+│   │   │   ├── __init__.py
+│   │   │   ├── vnpt_service.py    # VNPT API integration
+│   │   │   ├── ekyc_service.py    # eKYC processing
+│   │   │   ├── ocr_service.py     # OCR processing
+│   │   │   ├── chatbot_service.py # Smartbot integration
+│   │   │   ├── diagnosis_service.py # Risk Score AI
+│   │   │   └── emr_service.py     # EMR logic
+│   │   ├── ml/                # AI/ML models
+│   │   │   ├── __init__.py
+│   │   │   ├── risk_score.py  # Risk Score algorithm
+│   │   │   └── symptom_classifier.py
+│   │   └── utils/             # Utilities
+│   │       ├── __init__.py
+│   │       ├── security.py    # JWT, encryption
+│   │       └── validators.py  # Data validation
+│   ├── tests/                 # Unit tests
+│   ├── requirements.txt
+│   ├── .env.example
+│   └── README.md
+│
+├── frontend/                  # React Frontend
+│   ├── public/
+│   ├── src/
+│   │   ├── components/        # Reusable components
+│   │   │   ├── common/        # Buttons, Forms, etc
+│   │   │   ├── patient/       # Patient-specific
+│   │   │   └── admin/         # Admin-specific
+│   │   ├── pages/
+│   │   │   ├── Home.jsx       # Landing page
+│   │   │   ├── PatientRegistration.jsx  # eKYC flow
+│   │   │   ├── SymptomChecker.jsx       # AI diagnosis
+│   │   │   ├── EMRViewer.jsx            # View EMR
+│   │   │   ├── Dashboard.jsx            # Admin dashboard
+│   │   │   └── Appointment.jsx          # Booking
+│   │   ├── services/          # API calls
+│   │   │   ├── api.js
+│   │   │   ├── ekycApi.js
+│   │   │   ├── emrApi.js
+│   │   │   └── diagnosisApi.js
+│   │   ├── utils/
+│   │   ├── App.jsx
+│   │   └── index.jsx
+│   ├── package.json
+│   └── README.md
+│
+├── database/                  # Database files
+│   ├── init.sql              # Initial schema
+│   └── seed.sql              # Sample data
+│
+├── docs/                      # Documentation
+│   ├── API.md                # API documentation
+│   ├── DATABASE.md           # Database schema
+│   └── DEPLOYMENT.md         # Deploy guide
+│
+├── docker/                    # Docker configs (optional)
+│   ├── Dockerfile.backend
+│   └── Dockerfile.frontend
+│
+├── docker-compose.yml
+├── .gitignore
+└── README.md                  # Main README

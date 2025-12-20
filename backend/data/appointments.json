@@ -1,0 +1,28 @@
+[
+  {
+    "patient_id": "P0003",
+    "doctor_id": "D0001",
+    "department": "Internal Medicine",
+    "appointment_date": "2026-01-07",
+    "appointment_time": "17:45",
+    "reason": "đau họng",
+    "priority": "normal",
+    "status": "cancelled",
+    "id": "A0001",
+    "created_at": "2025-12-19T14:45:46.254071",
+    "updated_at": "2025-12-19T14:46:01.124446"
+  },
+  {
+    "patient_id": "P0003",
+    "doctor_id": "D0003",
+    "department": "Cardiology",
+    "appointment_date": "2025-12-27",
+    "appointment_time": "07:57",
+    "reason": "đau họng",
+    "priority": "normal",
+    "status": "confirmed",
+    "id": "A0002",
+    "created_at": "2025-12-20T15:55:03.108097",
+    "updated_at": "2025-12-20T19:37:27.549941"
+  }
+]
