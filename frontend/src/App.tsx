@@ -22,7 +22,8 @@ import {
   CreditCard,
   Camera,
   LayoutDashboard,
-  Stethoscope
+  Stethoscope,
+  View
 } from 'lucide-react'
 
 // Auth pages
@@ -52,6 +53,8 @@ import CameraMonitoring from './pages/CameraMonitoring'
 // Doctor pages
 import DoctorDashboard from './pages/DoctorDashboard'
 import DoctorAppointments from './pages/DoctorAppointments'
+import PatientDetails from './pages/PatientDetails'
+import PatientList from './pages/PatientList'
 // 404 Page
 const NotFound = () => (
   <div className='min-h-screen flex items-center justify-center bg-gray-50'>
@@ -315,6 +318,9 @@ function App () {
                 <NavLink to='/lab-tests' icon={TestTube}>
                   Lab Tests
                 </NavLink>
+                <NavLink to='/patients' icon={View}>
+                  Patients
+                </NavLink>
               </div>
 
               <div className='flex items-center gap-3'>
@@ -551,6 +557,7 @@ function App () {
             }
           />
           <Route path='/doctor/appointments' element={<DoctorAppointments />} />
+          <Route path='/patients' element={<PatientList />} />
           <Route
             path='/patient/dashboard'
             element={
@@ -559,7 +566,14 @@ function App () {
               </ProtectedRoute>
             }
           />
-
+<Route
+  path="/doctor/patients/:patientId"
+  element={
+    <ProtectedRoute allowedRoles={['doctor']}>
+      <PatientDetails />
+    </ProtectedRoute>
+  }
+/>
           <Route
             path='/dashboard'
             element={

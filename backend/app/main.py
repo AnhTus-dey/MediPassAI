@@ -1143,6 +1143,60 @@ async def create_appointment(request: AppointmentCreateRequest):
                 data=doctor_data
             )
     return {"success": True, "appointment": appointment}
+# Add this endpoint to main.py after the existing /api/patients endpoint
+
+@app.get("/api/patients/list/enhanced")
+async def get_enhanced_patient_list(skip: int = 0, limit: int = 1000):
+    """
+    ✅ NEW: Enhanced patient list with statistics
+    Returns patients with additional info like total visits, last visit, etc.
+    """
+    patients = storage.get_patients()[skip:skip+limit]
+    all_appointments = storage.get_appointments()
+    all_diagnoses = storage.get_diagnoses()
+    
+    # Enrich each patient with statistics
+    enhanced_patients = []
+    for patient in patients:
+        patient_id = patient['id']
+        
+        # Count visits (appointments + diagnoses)
+        patient_appointments = [a for a in all_appointments if a.get('patient_id') == patient_id]
+        patient_diagnoses = [d for d in all_diagnoses if d.get('patient_id') == patient_id]
+        
+        total_visits = len(patient_appointments) + len(patient_diagnoses)
+        
+        # Get last visit date
+        last_visit = None
+        all_visits = []
+        
+        for apt in patient_appointments:
+            if apt.get('created_at'):
+                all_visits.append(apt['created_at'])
+        
+        for diag in patient_diagnoses:
+            if diag.get('created_at'):
+                all_visits.append(diag['created_at'])
+        
+        if all_visits:
+            all_visits.sort(reverse=True)
+            last_visit = all_visits[0]
+        
+        # Add enriched data
+        enhanced_patient = {
+            **patient,
+            'total_visits': total_visits,
+            'last_visit': last_visit,
+            'total_appointments': len(patient_appointments),
+            'total_diagnoses': len(patient_diagnoses)
+        }
+        
+        enhanced_patients.append(enhanced_patient)
+    
+    return {
+        "patients": enhanced_patients,
+        "total": len(enhanced_patients)
+    }
 @app.get("/api/appointments")
 async def get_appointments():
     appointments = storage.get_appointments()

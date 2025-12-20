@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import { Link } from 'react-router-dom';
+import { Eye } from 'lucide-react';
 
 const DoctorAppointments = () => {
   const [appointments, setAppointments] = useState([]);
@@ -345,6 +347,12 @@ const DoctorAppointments = () => {
                           📞 {apt.patient.phone_number}
                         </p>
                       )}
+                      <Link
+  to={`/doctor/patients/${apt.patient_id}`}
+  className="text-blue-600 hover:text-blue-700 font-medium inline-flex items-center gap-1"
+>
+  Xem chi tiết <Eye className="w-4 h-4" />
+</Link>
                     </div>
 
                     <div>

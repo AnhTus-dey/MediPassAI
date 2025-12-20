@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
-import { Activity, AlertCircle, CheckCircle, TrendingUp, ArrowLeft } from 'lucide-react';
+import { Activity, AlertCircle, CheckCircle, TrendingUp, ArrowLeft, QrCode, FileDown } from 'lucide-react';
 
 export default function SymptomChecker() {
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
+  const [showQR, setShowQR] = useState(false);
+  const [qrDataURL, setQrDataURL] = useState('');
   
   // Get patientId from URL or use demo
   const urlParams = new URLSearchParams(window.location.search);
@@ -87,6 +89,218 @@ export default function SymptomChecker() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const generateQRCode = () => {
+    if (!result) return;
+    
+    const diagnosisData = {
+      patient_id: patientId,
+      date: new Date().toISOString(),
+      symptoms: formData.symptoms,
+      chief_complaint: formData.chief_complaint,
+      risk_score: result.risk_score,
+      risk_category: result.risk_category,
+      suggested_department: result.suggested_department,
+      bmi: result.bmi,
+      bmi_category: result.bmi_category,
+      vital_signs: {
+        temperature: formData.temperature,
+        heart_rate: formData.heart_rate,
+        blood_pressure: `${formData.blood_pressure_systolic}/${formData.blood_pressure_diastolic}`,
+        oxygen_saturation: formData.oxygen_saturation,
+        respiratory_rate: formData.respiratory_rate
+      },
+      recommended_actions: result.recommended_actions
+    };
+    
+    const qrText = JSON.stringify(diagnosisData);
+    const qrSize = 300;
+    const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=${qrSize}x${qrSize}&data=${encodeURIComponent(qrText)}`;
+    
+    setQrDataURL(qrUrl);
+    setShowQR(true);
+  };
+
+  const exportToPDF = () => {
+    if (!result) return;
+    
+    // Tạo nội dung HTML cho PDF
+    const pdfContent = `
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <meta charset="UTF-8">
+        <title>Kết quả chẩn đoán - ${patientId}</title>
+        <style>
+          body { font-family: Arial, sans-serif; padding: 40px; line-height: 1.6; }
+          .header { text-align: center; margin-bottom: 30px; border-bottom: 3px solid #2563eb; padding-bottom: 20px; }
+          .header h1 { color: #1e40af; margin: 0; font-size: 28px; }
+          .header p { color: #6b7280; margin: 5px 0; }
+          .section { margin: 25px 0; padding: 20px; background: #f9fafb; border-radius: 8px; }
+          .section h2 { color: #1e40af; border-bottom: 2px solid #3b82f6; padding-bottom: 10px; margin-top: 0; }
+          .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 15px 0; }
+          .info-item { padding: 10px; background: white; border-radius: 6px; }
+          .info-item label { font-weight: bold; color: #374151; display: block; margin-bottom: 5px; }
+          .info-item value { color: #1f2937; font-size: 16px; }
+          .risk-high { color: #dc2626; font-weight: bold; }
+          .risk-moderate { color: #d97706; font-weight: bold; }
+          .risk-low { color: #059669; font-weight: bold; }
+          .symptoms-list { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0; }
+          .symptom-tag { background: #dbeafe; color: #1e40af; padding: 8px 15px; border-radius: 20px; font-size: 14px; }
+          .actions-list { list-style: none; padding: 0; }
+          .actions-list li { padding: 10px; margin: 8px 0; background: white; border-left: 4px solid #10b981; border-radius: 4px; }
+          .footer { margin-top: 40px; text-align: center; color: #6b7280; font-size: 12px; border-top: 2px solid #e5e7eb; padding-top: 20px; }
+          @media print { body { padding: 20px; } }
+        </style>
+      </head>
+      <body>
+        <div class="header">
+          <h1>🏥 KẾT QUẢ CHẨN ĐOÁN SƠ BỘ</h1>
+          <p><strong>Mã bệnh nhân:</strong> ${patientId}</p>
+          <p><strong>Ngày khám:</strong> ${new Date().toLocaleDateString('vi-VN', { 
+            weekday: 'long', 
+            year: 'numeric', 
+            month: 'long', 
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+          })}</p>
+        </div>
+
+        <div class="section">
+          <h2>📋 Thông tin triệu chứng</h2>
+          <div class="info-item">
+            <label>Triệu chứng chính:</label>
+            <value>${formData.chief_complaint}</value>
+          </div>
+          <div style="margin-top: 15px;">
+            <label style="font-weight: bold; color: #374151;">Các triệu chứng khác:</label>
+            <div class="symptoms-list">
+              ${formData.symptoms.map(s => `<span class="symptom-tag">${s}</span>`).join('')}
+            </div>
+          </div>
+          <div class="info-grid" style="margin-top: 15px;">
+            <div class="info-item">
+              <label>Thời gian:</label>
+              <value>${formData.symptom_duration === 'Hours' ? 'Vài giờ' : 
+                       formData.symptom_duration === 'Days' ? 'Vài ngày' :
+                       formData.symptom_duration === 'Weeks' ? 'Vài tuần' : 'Vài tháng'}</value>
+            </div>
+            <div class="info-item">
+              <label>Mức độ nghiêm trọng:</label>
+              <value>${formData.symptom_severity === 'Mild' ? 'Nhẹ' :
+                       formData.symptom_severity === 'Moderate' ? 'Trung bình' : 'Nặng'}</value>
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>🩺 Các chỉ số sinh hiệu</h2>
+          <div class="info-grid">
+            <div class="info-item">
+              <label>Nhiệt độ:</label>
+              <value>${formData.temperature}°C</value>
+            </div>
+            <div class="info-item">
+              <label>Nhịp tim:</label>
+              <value>${formData.heart_rate} bpm</value>
+            </div>
+            <div class="info-item">
+              <label>Huyết áp:</label>
+              <value>${formData.blood_pressure_systolic}/${formData.blood_pressure_diastolic} mmHg</value>
+            </div>
+            <div class="info-item">
+              <label>SpO2:</label>
+              <value>${formData.oxygen_saturation}%</value>
+            </div>
+            <div class="info-item">
+              <label>Nhịp thở:</label>
+              <value>${formData.respiratory_rate} lần/phút</value>
+            </div>
+            ${formData.weight ? `
+            <div class="info-item">
+              <label>Cân nặng:</label>
+              <value>${formData.weight} kg</value>
+            </div>` : ''}
+            ${formData.height ? `
+            <div class="info-item">
+              <label>Chiều cao:</label>
+              <value>${formData.height} cm</value>
+            </div>` : ''}
+            ${result.bmi ? `
+            <div class="info-item">
+              <label>BMI:</label>
+              <value>${result.bmi} (${result.bmi_category})</value>
+            </div>` : ''}
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>⚠️ Đánh giá rủi ro</h2>
+          <div class="info-grid">
+            <div class="info-item">
+              <label>Điểm rủi ro:</label>
+              <value style="font-size: 24px; font-weight: bold;">${result.risk_score}/100</value>
+            </div>
+            <div class="info-item">
+              <label>Mức độ rủi ro:</label>
+              <value class="${result.risk_category === 'HIGH' ? 'risk-high' : 
+                             result.risk_category === 'MODERATE' ? 'risk-moderate' : 'risk-low'}" 
+                     style="font-size: 24px;">
+                ${result.risk_category === 'HIGH' ? '⚠️ CAO' :
+                  result.risk_category === 'MODERATE' ? '⚡ TRUNG BÌNH' : '✅ THẤP'}
+              </value>
+            </div>
+          </div>
+          ${result.risk_factors && result.risk_factors.length > 0 ? `
+          <div style="margin-top: 15px;">
+            <label style="font-weight: bold; color: #374151;">Các yếu tố rủi ro:</label>
+            <div class="symptoms-list">
+              ${result.risk_factors.map(f => `<span class="symptom-tag" style="background: #fee2e2; color: #991b1b;">${f}</span>`).join('')}
+            </div>
+          </div>` : ''}
+        </div>
+
+        <div class="section">
+          <h2>🏥 Khoa khám đề xuất</h2>
+          <div class="info-item">
+            <value style="font-size: 20px; font-weight: bold; color: #2563eb;">${result.suggested_department}</value>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>💊 Khuyến nghị điều trị</h2>
+          <ul class="actions-list">
+            ${result.recommended_actions.map(action => `<li>✓ ${action}</li>`).join('')}
+          </ul>
+        </div>
+
+        <div class="footer">
+          <p><strong>Lưu ý:</strong> Đây là kết quả chẩn đoán sơ bộ bằng hệ thống AI. 
+          Vui lòng đến gặp bác sĩ để được khám và tư vấn chính xác.</p>
+          <p>Tài liệu được tạo tự động bởi Hệ thống Chẩn đoán Thông minh</p>
+          <p>© ${new Date().getFullYear()} - Bản quyền thuộc về Bệnh viện</p>
+        </div>
+      </body>
+      </html>
+    `;
+
+    // Tạo Blob và tải xuống
+    const blob = new Blob([pdfContent], { type: 'text/html' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `Ket-qua-chan-doan-${patientId}-${new Date().getTime()}.html`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    
+    // Mở trong tab mới để người dùng có thể in thành PDF
+    const printWindow = window.open('', '_blank');
+    printWindow.document.write(pdfContent);
+    printWindow.document.close();
   };
 
   return (
@@ -440,17 +654,77 @@ export default function SymptomChecker() {
                     Xem bảng điều khiển
                   </button>
                   <button
-                    onClick={() => window.print()}
-                    className="flex-1 bg-gray-200 text-gray-800 py-3 rounded-lg hover:bg-gray-300 transition-colors font-medium"
+                    onClick={generateQRCode}
+                    className="flex-1 bg-purple-600 text-white py-3 rounded-lg hover:bg-purple-700 transition-colors font-medium flex items-center justify-center gap-2"
                   >
-                    In kết quả
+                    <QrCode className="w-5 h-5" />
+                    Tạo mã QR
+                  </button>
+                  <button
+                    onClick={exportToPDF}
+                    className="flex-1 bg-green-600 text-white py-3 rounded-lg hover:bg-green-700 transition-colors font-medium flex items-center justify-center gap-2"
+                  >
+                    <FileDown className="w-5 h-5" />
+                    Xuất PDF
                   </button>
                 </div>
               </>
             )}
           </div>
+
+          {/* QR Code Modal */}
+          {showQR && (
+            <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50" onClick={() => setShowQR(false)}>
+              <div className="bg-white rounded-xl shadow-2xl p-8 max-w-md w-full" onClick={(e) => e.stopPropagation()}>
+                <div className="text-center">
+                  <h3 className="text-2xl font-bold mb-4">Mã QR Kết quả chẩn đoán</h3>
+                  <p className="text-gray-600 mb-6">Quét mã QR để xem thông tin chi tiết</p>
+                  
+                  <div className="bg-white p-4 rounded-lg inline-block border-4 border-gray-100">
+                    <img 
+                      src={qrDataURL} 
+                      alt="QR Code" 
+                      className="w-64 h-64"
+                    />
+                  </div>
+                  
+                  <div className="mt-6 space-y-2">
+                    <p className="text-sm text-gray-600">Mã bệnh nhân: <span className="font-semibold">{patientId}</span></p>
+                    <p className="text-sm text-gray-600">Ngày: <span className="font-semibold">{new Date().toLocaleDateString('vi-VN')}</span></p>
+                    <p className="text-sm text-gray-600">Khoa: <span className="font-semibold">{result.suggested_department}</span></p>
+                    <p className="text-sm text-gray-600">Rủi ro: <span className={`font-semibold ${
+                      result.risk_category === 'HIGH' ? 'text-red-600' :
+                      result.risk_category === 'MODERATE' ? 'text-yellow-600' :
+                      'text-green-600'
+                    }`}>
+                      {result.risk_category === 'HIGH' ? 'CAO' :
+                       result.risk_category === 'MODERATE' ? 'TRUNG BÌNH' : 'THẤP'}
+                    </span></p>
+                  </div>
+                  
+                  <div className="flex gap-3 mt-6">
+                    <a
+                      href={qrDataURL}
+                      download={`diagnosis-qr-${patientId}-${new Date().getTime()}.png`}
+                      className="flex-1 bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 transition-colors font-medium"
+                    >
+                      Tải xuống
+                    </a>
+                    <button
+                      onClick={() => setShowQR(false)}
+                      className="flex-1 bg-gray-200 text-gray-800 py-3 rounded-lg hover:bg-gray-300 transition-colors font-medium"
+                    >
+                      Đóng
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </div>
+
+
     </div>
   );
 }
