@@ -326,6 +326,155 @@ async def update_patient(patient_id: str, updates: dict):
 # ============================================
 # DOCTORS APIs
 # ============================================
+# ============================================
+# SYMPTOM CHECKER APIs (NEW)
+# ============================================
+
+@app.post("/api/symptom-checker/analyze")
+async def analyze_symptoms(request: dict):
+    """
+    ✅ NEW: Phân tích triệu chứng và gợi ý chuyên khoa
+    """
+    try:
+        patient_id = request.get("patient_id")
+        symptoms = request.get("symptoms", [])
+        additional_info = request.get("additional_info", "")
+        
+        # ✅ Nếu có VNPT SmartBot, dùng AI
+        if VNPT_SERVICES_AVAILABLE:
+            try:
+                # Tạo prompt cho chatbot
+                symptoms_text = ", ".join(symptoms)
+                prompt = f"Bệnh nhân có các triệu chứng: {symptoms_text}. {additional_info}. Hãy gợi ý chuyên khoa phù hợp."
+                
+                bot_result = await vnpt_smartbot_service.send_message(
+                    text=prompt,
+                    sender_id=patient_id or "guest"
+                )
+                
+                if bot_result.get("success"):
+                    responses = bot_result["data"]["responses"]
+                    ai_suggestion = responses[0]["text"] if responses else ""
+                else:
+                    ai_suggestion = ""
+            except:
+                ai_suggestion = ""
+        else:
+            ai_suggestion = ""
+        
+        # ✅ Rule-based fallback
+        suggested_specialty = determine_specialty_from_symptoms(symptoms)
+        priority = determine_priority_from_symptoms(symptoms)
+        confidence = calculate_confidence(symptoms)
+        
+        # ✅ Lưu vào storage
+        analysis_data = {
+            "patient_id": patient_id,
+            "symptoms": symptoms,
+            "additional_info": additional_info,
+            "suggested_specialty": suggested_specialty,
+            "priority": priority,
+            "confidence": confidence,
+            "ai_suggestion": ai_suggestion,
+            "created_at": datetime.now().isoformat(),
+            "status": "pending_appointment"
+        }
+        
+        analysis = storage.add_symptom_analysis(analysis_data)
+        
+        return {
+            "success": True,
+            "analysis": analysis,
+            "suggested_specialty": suggested_specialty,
+            "priority": priority,
+            "confidence": confidence,
+            "ai_suggestion": ai_suggestion
+        }
+        
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.get("/api/symptom-checker/history/{patient_id}")
+async def get_symptom_history(patient_id: str):
+    """
+    ✅ NEW: Lấy lịch sử phân tích triệu chứng
+    """
+    try:
+        analyses = storage.get_symptom_analyses(patient_id)
+        return {
+            "success": True,
+            "analyses": analyses,
+            "total": len(analyses)
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+# ============================================
+# HELPER FUNCTIONS FOR SYMPTOM ANALYSIS
+# ============================================
+
+def determine_specialty_from_symptoms(symptoms: List[str]) -> str:
+    """Determine medical specialty from symptoms"""
+    symptoms_lower = [s.lower() for s in symptoms]
+    
+    # Heart/Chest
+    if any(kw in " ".join(symptoms_lower) for kw in ["chest pain", "heart", "palpitations", "shortness of breath"]):
+        return "Cardiology"
+    
+    # Respiratory
+    if any(kw in " ".join(symptoms_lower) for kw in ["cough", "breathing", "lung", "wheezing"]):
+        return "Pulmonology"
+    
+    # Digestive
+    if any(kw in " ".join(symptoms_lower) for kw in ["stomach", "abdominal", "nausea", "vomiting", "diarrhea"]):
+        return "Gastroenterology"
+    
+    # Neurological
+    if any(kw in " ".join(symptoms_lower) for kw in ["headache", "dizziness", "seizure", "numbness"]):
+        return "Neurology"
+    
+    # Musculoskeletal
+    if any(kw in " ".join(symptoms_lower) for kw in ["joint pain", "back pain", "muscle", "bone"]):
+        return "Orthopedics"
+    
+    # Skin
+    if any(kw in " ".join(symptoms_lower) for kw in ["rash", "skin", "itching", "lesion"]):
+        return "Dermatology"
+    
+    # Default
+    return "Internal Medicine"
+
+
+def determine_priority_from_symptoms(symptoms: List[str]) -> str:
+    """Determine priority level from symptoms"""
+    symptoms_lower = [s.lower() for s in symptoms]
+    symptoms_text = " ".join(symptoms_lower)
+    
+    # Emergency
+    emergency_keywords = ["chest pain", "difficulty breathing", "severe bleeding", "unconscious", "stroke", "heart attack"]
+    if any(kw in symptoms_text for kw in emergency_keywords):
+        return "emergency"
+    
+    # High
+    high_keywords = ["high fever", "severe pain", "persistent vomiting", "confusion"]
+    if any(kw in symptoms_text for kw in high_keywords):
+        return "high"
+    
+    # Normal
+    return "normal"
+
+
+def calculate_confidence(symptoms: List[str]) -> float:
+    """Calculate confidence score based on symptom specificity"""
+    if len(symptoms) >= 3:
+        return 0.85
+    elif len(symptoms) == 2:
+        return 0.70
+    else:
+        return 0.55
+    
 @app.post("/api/doctors")
 async def create_doctor(request: DoctorCreateRequest):
     doctor_data = {

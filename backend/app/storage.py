@@ -10,8 +10,6 @@ from typing import Dict, List, Any, Optional
 from pathlib import Path
 
 class JSONStorage:
-    """Extended JSON file storage with all features"""
-    
     def __init__(self, data_dir: str = "data"):
         self.data_dir = Path(data_dir)
         self.data_dir.mkdir(exist_ok=True)
@@ -30,6 +28,7 @@ class JSONStorage:
         self.notifications_file = self.data_dir / "notifications.json"
         self.departments_file = self.data_dir / "departments.json"
         self.vision_file = self.data_dir / "vision_logs.json"
+        self.symptom_analyses_file = self.data_dir / "symptom_analyses.json"  # ✅ THÊM
         
         self._ensure_files()
     
@@ -40,7 +39,7 @@ class JSONStorage:
             self.triage_file, self.diagnosis_file, self.lab_tests_file,
             self.imaging_file, self.prescriptions_file, self.invoices_file,
             self.payments_file, self.notifications_file, self.departments_file,
-            self.vision_file
+            self.vision_file, self.symptom_analyses_file
         ]
         for file in all_files:
             if not file.exists():
@@ -372,19 +371,24 @@ class JSONStorage:
         patients = self.get_patients()
         appointments = self.get_appointments()
         triage_records = self.get_triage_records()
+        symptom_analyses = self.get_symptom_analyses()
         
         today = datetime.now().date().isoformat()
         today_patients = sum(1 for p in patients 
                             if p.get('created_at', '')[:10] == today)
         today_appointments = sum(1 for a in appointments 
                                 if a.get('created_at', '')[:10] == today)
-        
+        today_symptom_checks = sum(1 for s in symptom_analyses
+                                   if s.get('created_at', '')[:10] == today)
+                                   
         return {
             'total_patients': len(patients),
             'today_patients': today_patients,
             'total_appointments': len(appointments),
             'today_appointments': today_appointments,
             'total_triage': len(triage_records),
+            'total_symptom_checks': len(symptom_analyses),  
+            'today_symptom_checks': today_symptom_checks,
             'avg_wait_time': 15
         }
     
@@ -393,12 +397,73 @@ class JSONStorage:
         return {
             'appointments': [a for a in self.get_appointments() if a.get('patient_id') == patient_id],
             'diagnoses': [d for d in self.get_diagnoses() if d.get('patient_id') == patient_id],
+            'symptom_analyses': [s for s in self.get_symptom_analyses(patient_id)],  # ✅ THÊM
             'lab_tests': [t for t in self.get_lab_tests() if t.get('patient_id') == patient_id],
             'imagings': [i for i in self.get_imagings() if i.get('patient_id') == patient_id],
             'prescriptions': [p for p in self.get_prescriptions() if p.get('patient_id') == patient_id],
             'payments': [p for p in self.get_payments() if p.get('patient_id') == patient_id]
         }
+        # ============================================
+        # SYMPTOM ANALYSES (NEW)
+        # ============================================
 
+    def get_symptom_analyses(self, patient_id: str = None) -> List[Dict]:
+        """Get symptom analyses, optionally filtered by patient"""
+        analyses = self._read_file(self.symptom_analyses_file)
+    
+        if patient_id:
+          return [a for a in analyses if a.get('patient_id') == patient_id]
+    
+        return analyses
+
+    def get_symptom_analysis(self, analysis_id: str) -> Optional[Dict]:
+        """Get single symptom analysis by ID"""
+        analyses = self._read_file(self.symptom_analyses_file)
+    
+        for a in analyses:
+            if a.get('id') == analysis_id:
+                return a
+    
+        return None
+
+    def add_symptom_analysis(self, analysis: Dict) -> Dict:
+        """Add new symptom analysis"""
+        analyses = self._read_file(self.symptom_analyses_file)
+    
+        if 'id' not in analysis:
+            analysis['id'] = f"SYM{len(analyses) + 1:04d}"
+    
+        analysis['created_at'] = datetime.now().isoformat()
+        analyses.append(analysis)
+    
+        self._write_file(self.symptom_analyses_file, analyses)
+        return analysis
+
+    def update_symptom_analysis(self, analysis_id: str, updates: Dict) -> Optional[Dict]:
+        """Update symptom analysis"""
+        analyses = self._read_file(self.symptom_analyses_file)
+    
+        for i, a in enumerate(analyses):
+            if a.get('id') == analysis_id:
+                a.update(updates)
+                a['updated_at'] = datetime.now().isoformat()
+                analyses[i] = a
+                self._write_file(self.symptom_analyses_file, analyses)
+                return a
+    
+        return None
+
+    def get_latest_symptom_analysis(self, patient_id: str) -> Optional[Dict]:
+        """Get most recent symptom analysis for a patient"""
+        analyses = self.get_symptom_analyses(patient_id)
+    
+        if not analyses:
+            return None
+    
+        # Sort by created_at descending
+        analyses.sort(key=lambda x: x.get('created_at', ''), reverse=True)
+        return analyses[0]
+    
 
 # Global storage instance
 storage = JSONStorage()

@@ -253,7 +253,7 @@ export default function HomePage() {
       {/* Footer */}
       <footer className="bg-gray-800 text-white py-8">
         <div className="container mx-auto px-4 text-center">
-          <p className="text-lg mb-2">MediPass AI - VNPT Hackathon 2024</p>
+          <p className="text-lg mb-2">MediPass AI - VNPT Hackathon 2025</p>
           <p className="text-gray-400">Team Bee | nat722003@gmail.com</p>
         </div>
       </footer>

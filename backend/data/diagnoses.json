@@ -52,5 +52,57 @@
     ],
     "created_at": "2025-12-19T19:58:24.764041",
     "id": "DG0002"
+  },
+  {
+    "patient_id": "P0008",
+    "symptoms": "Đau đầu, Khó thở",
+    "chief_complaint": "Đau ngực khó thở",
+    "symptom_duration": "Hours",
+    "symptom_severity": "Mild",
+    "temperature": 37.0,
+    "blood_pressure": "120/80",
+    "heart_rate": 80,
+    "oxygen_saturation": 98.0,
+    "respiratory_rate": 16,
+    "weight": 70.0,
+    "height": 170.0,
+    "bmi": 24.2,
+    "bmi_category": "Normal",
+    "risk_score": 50,
+    "risk_category": "LOW",
+    "risk_factors": [],
+    "suggested_department": "Internal Medicine",
+    "recommended_actions": [
+      "Schedule regular appointment",
+      "Rest and stay hydrated"
+    ],
+    "created_at": "2025-12-21T03:21:03.794726",
+    "id": "DG0003"
+  },
+  {
+    "patient_id": "P0001",
+    "symptoms": "Đau cơ",
+    "chief_complaint": "đau",
+    "symptom_duration": "Hours",
+    "symptom_severity": "Mild",
+    "temperature": 37.0,
+    "blood_pressure": "120/80",
+    "heart_rate": 80,
+    "oxygen_saturation": 98.0,
+    "respiratory_rate": 16,
+    "weight": null,
+    "height": null,
+    "bmi": null,
+    "bmi_category": null,
+    "risk_score": 50,
+    "risk_category": "LOW",
+    "risk_factors": [],
+    "suggested_department": "Internal Medicine",
+    "recommended_actions": [
+      "Schedule regular appointment",
+      "Rest and stay hydrated"
+    ],
+    "created_at": "2025-12-21T03:22:05.569229",
+    "id": "DG0004"
   }
 ]
