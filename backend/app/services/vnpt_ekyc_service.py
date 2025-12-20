@@ -18,14 +18,14 @@ class VNPTeKYCConfig:
     AI_WEB_SERVICE_URL = f"{BASE_URL}/ai/v1/web"
     
     # Credentials
-    USERNAME = os.getenv("VNPT_USERNAME", "nat722003@gmail.com")
-    PASSWORD = os.getenv("VNPT_PASSWORD", "zX^4y7Km")
+    USERNAME = os.getenv("VNPT_USERNAME", "")
+    PASSWORD = os.getenv("VNPT_PASSWORD", "")
     CLIENT_ID = "clientapp"
     CLIENT_SECRET = "password"
     GRANT_TYPE = "password"
     
-    TOKEN_ID = os.getenv("VNPT_TOKEN_ID", "45fb2e05-921a-4c0c-e063-63199f0afcf4")
-    TOKEN_KEY = os.getenv("VNPT_TOKEN_KEY", "MFwwDQYJKoZIhvcNAQEBBQADSwAwSAJBAMR2Yqz+8MxDQUMTjZVi0WioPnOq5FG2sTdqDeKQ58GIFa2ijA50epy8uiFEBwx4SXFm8vACmV2ziAp+UNMjdO8CAwEAAQ==")
+    TOKEN_ID = os.getenv("VNPT_TOKEN_ID", "")
+    TOKEN_KEY = os.getenv("VNPT_TOKEN_KEY", "")
     MAC_ADDRESS = "MEDIPASS-EKYC-001"
     
     TIMEOUT = 60

@@ -406,6 +406,9 @@ function App () {
               <NavLink to='/doctors' icon={Users}>
                 Doctors
               </NavLink>
+              <NavLink to='/camera-monitoring' icon={Camera}>
+                  Camera
+                </NavLink>
               <NavLink to='/symptom-checker' icon={Activity}>
                 Symptom Checker
               </NavLink>
@@ -533,7 +536,7 @@ function App () {
           <Route
             path='/camera-monitoring'
             element={
-              <ProtectedRoute allowedRoles={['admin']}>
+              <ProtectedRoute allowedRoles={['admin', 'patient']}>
                 <CameraMonitoring />
               </ProtectedRoute>
             }

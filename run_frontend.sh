@@ -15,7 +15,7 @@ cd frontend
 # Check if node_modules exists
 if [ ! -d "node_modules" ]; then
     echo "📦 Installing dependencies..."
-    npm install
+    npm install --force
 else
     echo "✅ Dependencies already installed"
 fi

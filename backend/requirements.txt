@@ -1,20 +1,32 @@
 # Core framework
-fastapi==0.104.1
-uvicorn[standard]==0.24.0
-python-multipart==0.0.6
+fastapi
+uvicorn[standard]
+python-multipart
 
-# HTTP requests for VNPT APIs
-requests==2.31.0
-httpx==0.25.1
+# Security / Auth
+python-jose[cryptography]
+passlib[bcrypt]
+pycryptodome
 
-# Environment variables
-python-dotenv==1.0.0
+# HTTP / WebSocket
+requests
+httpx
+websockets
 
-# Data validation
-pydantic==2.5.0
+# Environment & settings
+python-dotenv
+pydantic
+pydantic-settings
 
-# Image processing (optional, for image manipulation)
-Pillow==10.1.0
+# Image / Video
+Pillow
+opencv-python
+yt-dlp
+
+# Deep Learning / CV (torch cài riêng)
+ultralytics
+torch
+torchvision
 
 # Utils
-python-dateutil==2.8.2
+python-dateutil

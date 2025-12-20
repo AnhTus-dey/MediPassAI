@@ -1,178 +1,206 @@
-# 🏥 MediPass AI - Focused MVP v6.2
 
-## 3 Core Features
-1. **Smart Check-in** - eKYC trong 2 phút
-2. **AI Triage** - Phân khoa 95% chính xác
-3. **Computer Vision** - Giám sát real-time
+
+# MediPass AI – Focused MVP 
+
+**MediPass AI** là nền tảng hỗ trợ bệnh viện với quy trình **Check-in thông minh – AI phân luồng – Giám sát real-time**, giúp giảm tải quầy tiếp nhận và tối ưu vận hành.
+
+---
+
+## 🌟 Core Features
+
+### 1️⃣ Smart Check-in (eKYC – ~2 phút)
+
+* Upload CCCD mặt trước / sau
+* Xác thực khuôn mặt
+* Tự động tạo hồ sơ bệnh nhân
+
+### 2️⃣ AI Triage (Phân khoa thông minh)
+
+* Chat triệu chứng
+* AI phân tích theo 5 bước
+* Gợi ý **khoa + mức độ ưu tiên**
+
+### 3️⃣ Computer Vision (Real-time)
+
+* Giám sát khu vực: phòng chờ / cấp cứu / bãi xe
+* Phát hiện & thống kê theo thời gian thực
+* Dashboard trực quan
 
 ---
 
 ## ⚡ Quick Start
 
-### Setup (lần đầu):
+### 🔧 Yêu cầu hệ thống
+
+* **Python:** 3.10+
+* **Node.js:** 16+
+* **RAM:** ≥ 4GB
+* **OS:** Windows / macOS / Linux
+
+---
+
+## 🛠️ Cài đặt (lần đầu)
+
+### Backend
+
 ```bash
-# Backend
 cd backend
+python -m venv venv
+source venv/bin/activate   # Windows: venv\Scripts\activate
 pip install -r requirements.txt
-
-# Frontend (terminal mới)
-cd frontend
-npm install
 ```
 
-### Run:
+### Frontend (terminal khác)
+
 ```bash
-# Terminal 1 - Backend
-cd backend
-python main.py
-
-# Terminal 2 - Frontend
 cd frontend
-npm start
+npm install --force
 ```
 
-### Access:
-- **Frontend:** http://localhost:3000
-- **Backend API:** http://localhost:8000
-- **API Docs:** http://localhost:8000/docs
+---
+
+## ▶️ Chạy hệ thống
+
+### Backend
+
+```bash
+cd backend
+ python -m uvicorn app.main:app --reload
+```
+
+### Frontend
+
+```bash
+cd frontend
+npm run dev
+```
 
 ---
 
-## 📖 Full Documentation
+## 🌐 Truy cập
 
-- **Complete Guide:** `HUONG_DAN_SU_DUNG_MVP.md` (chi tiết 100%)
-- **Quick Start:** `QUICK_START.md` (5 phút)
-- **Proposal:** `MediPass-AI-v6.2-COMPLETE-PROPOSAL.docx`
-
----
-
-## 🎯 Demo Workflow (6 minutes)
-
-### 1. Smart Check-in (2 min)
-- Upload CCCD front/back
-- Face verification
-- Get patient record
-
-### 2. AI Triage (2 min)
-- Chat symptoms
-- AI Agent 5-step analysis
-- Get department + priority
-
-### 3. Computer Vision (2 min)
-- Select camera (Waiting/ER/Parking)
-- Real-time detection
-- View analytics
+* **Frontend:** [http://localhost:3000](http://localhost:3000)
+* **Backend API:** [http://localhost:8000](http://localhost:8000)
+* **Swagger Docs:** [http://localhost:8000/docs](http://localhost:8000/docs)
 
 ---
 
-## 📦 Package Structure
+## 📁 Cấu trúc thư mục
 
 ```
-medipass-focused/
-├── backend/          # Python FastAPI
-│   ├── main.py      # Entry point
+MediPassAI-main/
+├── backend/
+│   ├── app/
+│   │   └── main.py        # FastAPI entry
 │   ├── requirements.txt
-│   └── ...
-├── frontend/         # React App
+│   └── venv/
+│
+├── frontend/
 │   ├── src/
-│   │   └── pages/   # 3 features
+│   │   └── pages/         # 3 core features
 │   ├── package.json
-│   └── ...
-└── README.md        # This file
+│   └── node_modules/
+│
+└── README.md
 ```
 
 ---
 
-## 🛠️ Tech Stack
+## 🧠 Công nghệ sử dụng
 
-### Backend:
-- Python 3.8+
-- FastAPI
-- SQLAlchemy
-- PostgreSQL/SQLite
+### Backend
 
-### Frontend:
-- React 18
-- TypeScript
-- Tailwind CSS
-- Axios
+* FastAPI
+* Pydantic
+* JWT Auth
+* WebSocket
+* SQLAlchemy
+* SQLite / PostgreSQL
 
-### AI/ML:
-- VNPT eKYC API
-- VNPT SmartBot API
-- VNPT SmartVision API
+### Frontend
+
+* React 18
+* TypeScript
+* Tailwind CSS
+* Axios
+
+### AI / CV
+
+* VNPT eKYC API
+* VNPT SmartBot API
+* VNPT SmartVision API
+* YOLO (Ultralytics)
 
 ---
 
-## 🐛 Troubleshooting
+## 🧪 Demo Workflow (6 phút)
 
-### Backend port already in use:
+### ⏱️ 1. Smart Check-in (2 phút)
+
+* Upload CCCD
+* Face verification
+* Nhận hồ sơ bệnh nhân
+
+### ⏱️ 2. AI Triage (2 phút)
+
+* Nhập triệu chứng
+* AI phân tích
+* Gợi ý khoa & mức độ
+
+### ⏱️ 3. Computer Vision (2 phút)
+
+* Chọn camera
+* Theo dõi real-time
+* Xem thống kê
+
+---
+
+## 🐞 Troubleshooting
+### API VNPT không hoạt động
+* Có model và demo mode fallback dự phòng
+
+### Port 8000 bị chiếm
+
 ```bash
 # Windows
 netstat -ano | findstr :8000
 taskkill /PID <PID> /F
 
-# macOS/Linux
+# macOS / Linux
 lsof -ti:8000 | xargs kill -9
 ```
 
-### Frontend issues:
+### Frontend lỗi package
+
 ```bash
 rm -rf node_modules package-lock.json
 npm install
 ```
 
-### Camera not working:
-- Allow camera permissions in browser
-- Demo mode works without camera
+### Camera không hoạt động
+
+* Cho phép quyền camera trong trình duyệt
+
 
 ---
 
-## 📊 System Requirements
 
-- **OS:** Windows 10+, macOS 10.14+, Linux
-- **Python:** 3.8 or higher
-- **Node.js:** 16 or higher
-- **RAM:** 8GB minimum
-- **Webcam:** Optional (demo mode available)
+## 👤 Thông tin liên hệ
 
----
-
-## 🎯 Demo Tips
-
-1. **Prepare images:** Have 2-3 ID card photos ready
-2. **Test beforehand:** Run through all 3 features
-3. **Backup video:** Record a demo video as backup
-4. **Browser zoom:** 125% for better visibility
-5. **Fullscreen:** F11 for presentation mode
-
----
-
-## 🏆 Scoring Prediction
-
-- **Product Complete:** 24/25 (96%)
-- **User Experience:** 20/20 (100%) ⭐
-- **Scalability:** 20/20 (100%) ⭐
-- **Go-to-Market:** 24/25 (96%)
-- **Advanced Features:** 10/10 (100%) ⭐
-
-**Total: 98/100 (A+ with Honors)** 🏆
-
----
-
-## 📞 Contact
-
-- **Team:** Bee
-- **Leader:** Nguyễn Anh Tú
-- **Email:** nat722003@gmail.com
-- **Phone:** 0369402309
+* **Team:** Bee
+* **Leader:** Nguyễn Anh Tú
+* **Email:** [nat722003@gmail.com](mailto:nat722003@gmail.com)
+* **Phone:** 0369 402 309
 
 ---
 
 ## 📄 License
 
-MIT License - See LICENSE file for details
+MIT License
 
 ---
 
-**READY TO WIN THE HACKATHON! 🚀✨**
+🚀 **MediPass AI – Ready for Hackathon Demo**
+
+---
+
