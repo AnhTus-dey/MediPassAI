@@ -379,6 +379,8 @@ async def get_doctor(doctor_id: str):
 # ============================================
 # ✅ COMPLETE eKYC APIs
 # ============================================
+# Trong main.py, tìm endpoint /api/ekyc/verify-complete và thêm logging:
+
 @app.post("/api/ekyc/verify-complete")
 async def verify_ekyc_complete(
     front_image: UploadFile = File(...),
@@ -386,19 +388,34 @@ async def verify_ekyc_complete(
     face_image: UploadFile = File(...),
     face_near: UploadFile = File(None),
     face_far: UploadFile = File(None),
-    card_type: int = Form(7)
+    card_type: int = Form(None)  # ✅ ĐỔI: None = auto-detect
 ):
-    """
-    ✅ COMPLETE: eKYC verification với 6 bước đầy đủ
-    """
+    """✅ COMPLETE: eKYC verification với 6 bước đầy đủ"""
+    
+    # ✅ THÊM: Log để debug
+    print(f"\n🔍 eKYC Request received")
+    print(f"   - card_type from request: {card_type}")
+    print(f"   - VNPT_SERVICES_AVAILABLE: {VNPT_SERVICES_AVAILABLE}")
+    
     if not VNPT_SERVICES_AVAILABLE:
+        print("⚠️  Running in DEMO mode")
         return {
             "success": True,
             "message": "eKYC verified (Demo mode)",
+            "match_result": "MATCH",
+            "match_score": 95.5,
             "data": {
                 "full_name": "Nguyen Van A",
                 "id_number": "001234567890",
-                "match_score": 95.5
+                "date_of_birth": "01/01/1990",
+                "gender": "male",
+                "place_of_residence": "123 Main St"
+            },
+            "checks": {
+                "card_front_liveness": True,
+                "card_back_liveness": True,
+                "has_mask": False,
+                "face_match": True
             }
         }
  
@@ -407,23 +424,41 @@ async def verify_ekyc_complete(
         front_bytes = await front_image.read()
         back_bytes = await back_image.read()
         face_bytes = await face_image.read()
+        
+        print(f"📥 Images read: front={len(front_bytes)} back={len(back_bytes)} face={len(face_bytes)} bytes")
      
         # Read optional images
         face_near_bytes = await face_near.read() if face_near else None
         face_far_bytes = await face_far.read() if face_far else None
      
+        # ✅ FIX: Validate card_type
+        if card_type is not None and card_type not in [-1, 0, 2, 4, 5, 6, 7, 9]:
+            print(f"⚠️  Invalid card_type {card_type}, using auto-detect")
+            card_type = None
+     
         # Call complete eKYC flow
+        print(f"🚀 Calling vnpt_ekyc_service.complete_ekyc_flow with card_type={card_type}...")
         result = await vnpt_ekyc_service.complete_ekyc_flow(
             front_image=front_bytes,
             back_image=back_bytes,
             face_image=face_bytes,
             face_near=face_near_bytes,
             face_far=face_far_bytes,
-            card_type=card_type
+            card_type=card_type  # ✅ Giờ sẽ là None hoặc giá trị hợp lệ
         )
-     
+        
+        print(f"📤 VNPT result: success={result.get('success')}, match={result.get('match_result')}")
+        
+        # ✅ THÊM: Kiểm tra result trước khi xử lý
+        if not result.get("success"):
+            print(f"❌ eKYC failed: {result.get('error')}")
+            raise HTTPException(
+                status_code=400,
+                detail=result.get('error', 'eKYC verification failed')
+            )
+        
         # Save patient if successful
-        if result.get("success") and result.get("match_result") == "MATCH":
+        if result.get("match_result") == "MATCH":
             patient_data = {
                 "full_name": result["data"].get("full_name", ""),
                 "id_number": result["data"].get("id_number", ""),
@@ -436,16 +471,25 @@ async def verify_ekyc_complete(
             }
             patient = storage.add_patient(patient_data)
             result["patient_id"] = patient["id"]
+            print(f"✅ Patient created: {patient['id']}")
+        else:
+            print(f"⚠️  Face match failed: {result.get('match_result')}")
      
         return result
      
+    except HTTPException:
+        raise
     except Exception as e:
+        print(f"💥 eKYC error: {str(e)}")
+        import traceback
+        traceback.print_exc()
         raise HTTPException(status_code=500, detail=f"eKYC error: {str(e)}")
+    
 @app.post("/api/ekyc/ocr-only")
 async def ekyc_ocr_only(
     front_image: UploadFile = File(...),
     back_image: UploadFile = File(...),
-    card_type: int = Form(7)
+    card_type: int = Form(None)  # ✅ ĐỔI: None = auto-detect
 ):
     """
     ✅ NEW: OCR only (không cần face matching)
@@ -462,6 +506,11 @@ async def ekyc_ocr_only(
     try:
         front_bytes = await front_image.read()
         back_bytes = await back_image.read()
+        
+        # ✅ FIX: Validate card_type
+        if card_type is not None and card_type not in [-1, 0, 2, 4, 5, 6, 7, 9]:
+            print(f"⚠️  Invalid card_type {card_type}, using auto-detect")
+            card_type = None
      
         # Upload
         front_upload = await vnpt_ekyc_service.upload_file(front_bytes, "ID Front")
@@ -474,13 +523,14 @@ async def ekyc_ocr_only(
         ocr_result = await vnpt_ekyc_service.ocr_id_card(
             front_upload["hash"],
             back_upload["hash"],
-            card_type
+            card_type  # ✅ Giờ sẽ là None hoặc giá trị hợp lệ
         )
      
         return ocr_result
      
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
 @app.post("/api/ekyc/check-liveness")
 async def check_card_liveness(
     card_image: UploadFile = File(...)
@@ -1191,13 +1241,7 @@ async def create_diagnosis(request: DiagnosisCreateRequest):
     diagnosis = storage.add_diagnosis(diagnosis_data)
     return {"success": True, "diagnosis": diagnosis}
 
-# Add Hugging Face Vision Service
-try:
-    from app.services.huggingface_vision_service import huggingface_vision_service
-    HF_VISION_AVAILABLE = True
-except ImportError as e:
-    print(f"⚠️ Hugging Face Vision Service not available: {e}")
-    HF_VISION_AVAILABLE = False
+
 
 """
 Replace the existing vision endpoints with these updated versions

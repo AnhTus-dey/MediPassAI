@@ -15,59 +15,106 @@ export default function PatientRegistration() {
   });
 
   const handleVerifyEKYC = async () => {
-    setLoading(true);
-    setError('');
+  setLoading(true);
+  setError('');
 
-    try {
-      const form = new FormData();
-      
-      const frontFile = await base64ToFile(formData.frontImage, 'front.jpg');
-      const backFile  = await base64ToFile(formData.backImage,  'back.jpg');
-      const faceFile  = await base64ToFile(formData.faceImage,  'face.jpg');
+  try {
+    const form = new FormData();
+    
+    const frontFile = await base64ToFile(formData.frontImage, 'front.jpg');
+    const backFile  = await base64ToFile(formData.backImage,  'back.jpg');
+    const faceFile  = await base64ToFile(formData.faceImage,  'face.jpg');
 
-      form.append('front_image', frontFile);
-      form.append('back_image',  backFile);
-      form.append('face_image',  faceFile);
-      form.append('card_type', '7');
+    form.append('front_image', frontFile);
+    form.append('back_image',  backFile);
+    form.append('face_image',  faceFile);
+    // ✅ XÓA DÒNG NÀY: form.append('card_type', '7');
+    // Để backend tự động nhận diện loại giấy tờ
 
-      const ekycResponse = await fetch('http://localhost:8000/api/ekyc/verify-complete', {
-        method: 'POST',
-        body: form
-      });
+    console.log('📤 Sending eKYC request...');
+    const ekycResponse = await fetch('http://localhost:8000/api/ekyc/verify-complete', {
+      method: 'POST',
+      body: form
+    });
 
-      if (!ekycResponse.ok) {
-        throw new Error('eKYC verification failed');
+    if (!ekycResponse.ok) {
+      const errorText = await ekycResponse.text();
+      console.error('❌ eKYC API error:', errorText);
+      throw new Error(`Xác thực thất bại (${ekycResponse.status})`);
+    }
+
+    const ekycData = await ekycResponse.json();
+    console.log('📥 eKYC response:', ekycData);
+
+    
+
+      // ✅ Kiểm tra kết quả chi tiết
+      if (!ekycData.success) {
+        throw new Error(ekycData.error || 'eKYC verification failed');
       }
 
-      const ekycData = await ekycResponse.json();
-      
+      // ✅ Kiểm tra có dữ liệu OCR không
+      if (!ekycData.data || !ekycData.data.full_name || !ekycData.data.id_number) {
+        console.error('❌ Missing OCR data:', ekycData);
+        throw new Error('Không đọc được thông tin từ CCCD. Vui lòng chụp lại ảnh rõ hơn.');
+      }
+
+      // ✅ Kiểm tra độ khớp khuôn mặt
+      if (ekycData.match_result !== 'MATCH') {
+        throw new Error(`Khuôn mặt không khớp với CCCD (${ekycData.match_score?.toFixed(1)}%). Vui lòng thử lại.`);
+      }
+
+      // ✅ Kiểm tra các checks
+      const checks = ekycData.checks || {};
+      if (!checks.card_front_liveness || !checks.card_back_liveness) {
+        throw new Error('CCCD không hợp lệ hoặc là ảnh chụp màn hình. Vui lòng sử dụng CCCD thật.');
+      }
+
+      if (checks.has_mask) {
+        throw new Error('Vui lòng tháo khẩu trang khi chụp ảnh khuôn mặt.');
+      }
+
+      // ✅ OCR Insurance (optional)
       if (formData.insuranceImage) {
         try {
           const insuranceForm = new FormData();
           const insuranceFile = await base64ToFile(formData.insuranceImage, 'insurance.jpg');
           insuranceForm.append('image', insuranceFile);
           
-          await fetch('http://localhost:8000/api/ocr/insurance-card', {
+          const insuranceResponse = await fetch('http://localhost:8000/api/ocr/insurance-card', {
             method: 'POST',
             body: insuranceForm
           });
+          
+          if (insuranceResponse.ok) {
+            const insuranceData = await insuranceResponse.json();
+            console.log('✅ Insurance OCR:', insuranceData);
+          }
         } catch (err) {
-          console.warn('Insurance OCR failed:', err);
+          console.warn('⚠️ Insurance OCR failed:', err);
+          // Don't throw - insurance is optional
         }
       }
 
+      // ✅ Hiển thị kết quả
       setResult({
-        emr_number: ekycData.data?.emr_number || 'EMR' + Date.now(),
-        full_name: ekycData.data?.full_name || 'N/A',
-        citizen_id: ekycData.data?.id_number || ekycData.data?.citizen_id || 'N/A',
-        ekyc_confidence: ekycData.match_score ? ekycData.match_score / 100 : 0.95,
-        patient_id: ekycData.patient_id || 'PAT' + Date.now()
+        emr_number: ekycData.data.emr_number || 'EMR' + Date.now(),
+        full_name: ekycData.data.full_name,
+        citizen_id: ekycData.data.id_number || ekycData.data.citizen_id,
+        date_of_birth: ekycData.data.date_of_birth || '',
+        gender: ekycData.data.gender || '',
+        address: ekycData.data.place_of_residence || '',
+        ekyc_confidence: ekycData.match_score || 95,
+        patient_id: ekycData.patient_id || 'PAT' + Date.now(),
+        checks: checks
       });
       
+      console.log('✅ eKYC completed successfully');
       setStep(3);
+      
     } catch (err) {
-      console.error('Error:', err);
-      setError('Có lỗi xảy ra khi xác thực. Vui lòng thử lại!');
+      console.error('💥 eKYC Error:', err);
+      setError(err.message || 'Có lỗi xảy ra khi xác thực. Vui lòng thử lại!');
     } finally {
       setLoading(false);
     }
@@ -99,6 +146,37 @@ export default function PatientRegistration() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-blue-100 relative overflow-hidden">
+      <style>{`
+        @keyframes fadeIn {
+          from {
+            opacity: 0;
+            transform: translateY(10px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+        
+        @keyframes shake {
+          0%, 100% { transform: translateX(0); }
+          25% { transform: translateX(-5px); }
+          75% { transform: translateX(5px); }
+        }
+        
+        .animate-fadeIn {
+          animation: fadeIn 0.5s ease-out;
+        }
+        
+        .animate-shake {
+          animation: shake 0.5s ease-in-out;
+        }
+        
+        .hover-scale-102:hover {
+          transform: scale(1.02);
+        }
+      `}</style>
+
       {/* Decorative Background Elements */}
       <div className="absolute top-0 left-0 w-96 h-96 bg-blue-200 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse"></div>
       <div className="absolute bottom-0 right-0 w-96 h-96 bg-indigo-200 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse" style={{animationDelay: '1s'}}></div>
@@ -164,7 +242,7 @@ export default function PatientRegistration() {
                 
                 <div className="space-y-6">
                   {/* Mặt trước CCCD */}
-                  <div className="transform transition-all duration-300 hover:scale-102">
+                  <div className="transform transition-all duration-300 hover-scale-102">
                     <label className="block text-sm font-medium mb-2 text-gray-700">
                       Ảnh CCCD mặt trước
                     </label>
@@ -188,7 +266,7 @@ export default function PatientRegistration() {
                   </div>
 
                   {/* Mặt sau CCCD */}
-                  <div className="transform transition-all duration-300 hover:scale-102">
+                  <div className="transform transition-all duration-300 hover-scale-102">
                     <label className="block text-sm font-medium mb-2 text-gray-700">
                       Ảnh CCCD mặt sau
                     </label>
@@ -212,7 +290,7 @@ export default function PatientRegistration() {
                   </div>
 
                   {/* Ảnh khuôn mặt */}
-                  <div className="transform transition-all duration-300 hover:scale-102">
+                  <div className="transform transition-all duration-300 hover-scale-102">
                     <label className="block text-sm font-medium mb-2 text-gray-700">
                       Ảnh khuôn mặt
                     </label>
@@ -253,7 +331,7 @@ export default function PatientRegistration() {
                   Xác thực BHYT
                 </h2>
                 
-                <div className="transform transition-all duration-300 hover:scale-102">
+                <div className="transform transition-all duration-300 hover-scale-102">
                   <label className="border-2 border-dashed rounded-xl p-6 text-center cursor-pointer hover:border-blue-500 hover:bg-blue-50 transition-all duration-300 block group relative overflow-hidden">
                     <div className="absolute inset-0 bg-gradient-to-r from-blue-400 to-blue-600 opacity-0 group-hover:opacity-10 transition-opacity duration-300"></div>
                     <input
@@ -323,12 +401,49 @@ export default function PatientRegistration() {
                     <span className="text-gray-600">CCCD:</span>
                     <span className="font-medium text-gray-900">{result.citizen_id}</span>
                   </div>
+                  {result.date_of_birth && (
+                    <div className="flex justify-between text-sm p-3 bg-white rounded-lg shadow-sm hover:shadow-md transition-shadow duration-300">
+                      <span className="text-gray-600">Ngày sinh:</span>
+                      <span className="font-medium text-gray-900">{result.date_of_birth}</span>
+                    </div>
+                  )}
+                  {result.gender && (
+                    <div className="flex justify-between text-sm p-3 bg-white rounded-lg shadow-sm hover:shadow-md transition-shadow duration-300">
+                      <span className="text-gray-600">Giới tính:</span>
+                      <span className="font-medium text-gray-900">{result.gender === 'male' ? 'Nam' : 'Nữ'}</span>
+                    </div>
+                  )}
                   <div className="flex justify-between text-sm p-3 bg-white rounded-lg shadow-sm hover:shadow-md transition-shadow duration-300">
-                    <span className="text-gray-600">Độ chính xác:</span>
+                    <span className="text-gray-600">Độ khớp khuôn mặt:</span>
                     <span className="font-medium text-green-600">
-                      {(result.ekyc_confidence * 100).toFixed(1)}%
+                      {result.ekyc_confidence?.toFixed(1)}%
                     </span>
                   </div>
+                  
+                  {/* ✅ Hiển thị trạng thái các checks */}
+                  {result.checks && (
+                    <div className="mt-4 p-3 bg-blue-50 rounded-lg border border-blue-200">
+                      <p className="text-xs font-semibold text-blue-800 mb-2">Kết quả xác thực:</p>
+                      <div className="space-y-1 text-xs">
+                        <div className="flex items-center gap-2">
+                          <span>{result.checks.card_front_liveness ? '✅' : '❌'}</span>
+                          <span className="text-gray-700">CCCD mặt trước hợp lệ</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span>{result.checks.card_back_liveness ? '✅' : '❌'}</span>
+                          <span className="text-gray-700">CCCD mặt sau hợp lệ</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span>{!result.checks.has_mask ? '✅' : '❌'}</span>
+                          <span className="text-gray-700">Không đeo khẩu trang</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span>{result.checks.face_match ? '✅' : '❌'}</span>
+                          <span className="text-gray-700">Khuôn mặt khớp với CCCD</span>
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 <button
@@ -343,37 +458,6 @@ export default function PatientRegistration() {
           </div>
         </div>
       </div>
-      
-      <style jsx>{`
-        @keyframes fadeIn {
-          from {
-            opacity: 0;
-            transform: translateY(10px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-        
-        @keyframes shake {
-          0%, 100% { transform: translateX(0); }
-          25% { transform: translateX(-5px); }
-          75% { transform: translateX(5px); }
-        }
-        
-        .animate-fadeIn {
-          animation: fadeIn 0.5s ease-out;
-        }
-        
-        .animate-shake {
-          animation: shake 0.5s ease-in-out;
-        }
-        
-        .hover\:scale-102:hover {
-          transform: scale(1.02);
-        }
-      `}</style>
     </div>
   );
 }
