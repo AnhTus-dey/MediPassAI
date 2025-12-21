@@ -119,13 +119,13 @@ export default function HomePage() {
             
             <div className="flex gap-4 justify-center animate-slide-up">
               <button className="bg-blue-700 text-white px-8 py-4 rounded-lg font-bold text-lg hover:bg-blue-800 transition-all border-2 border-white hover:scale-105 hover:shadow-2xl">
-                Đăng nhập
+               <a href='/login'>Đăng nhập</a> 
               </button>
               <button className="bg-white text-blue-600 px-8 py-4 rounded-lg font-bold text-lg hover:bg-blue-50 transition-all hover:scale-105 hover:shadow-2xl">
-                Đăng ký khám bệnh
+                <a href='/login'>Đăng ký khám bệnh</a>
               </button>
               <button className="bg-blue-700 text-white px-8 py-4 rounded-lg font-bold text-lg hover:bg-blue-800 transition-all border-2 border-white hover:scale-105 hover:shadow-2xl">
-                Vào Dashboard
+                <a href='/login'>Vào Dashboard</a>
               </button>
             </div>
           </div>
