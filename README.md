@@ -58,6 +58,26 @@ npm install --force
 ```
 
 ---
+### VNPT API 
+ 
+Cập nhật api vnpt từ dòng 13-28 trong các file 
+\backend\app\services\vnpt_ekyc_service.py
+\backend\app\services\vnpt_smartbot_service.py
+\backend\app\services\vnpt_smartreader_service.py
+\backend\app\services\vnpt_smartvision_service.py
+
+```python
+USERNAME = os.getenv("VNPT_USERNAME", "")
+    PASSWORD = os.getenv("VNPT_PASSWORD", "")
+    CLIENT_ID = "clientapp"
+    CLIENT_SECRET = "password"
+    GRANT_TYPE = "password"
+    
+    TOKEN_ID = os.getenv("VNPT_TOKEN_ID", "")
+    TOKEN_KEY = os.getenv("VNPT_TOKEN_KEY", "")
+    MAC_ADDRESS = "MEDIPASS-EKYC-001"
+```
+---
 
 ## ▶️ Chạy hệ thống
 
@@ -180,6 +200,7 @@ npm install
 ### Camera không hoạt động
 
 * Cho phép quyền camera trong trình duyệt
+
 
 
 ---
